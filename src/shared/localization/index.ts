@@ -67,6 +67,16 @@ export function translateCategory(category: string, lang: LanguageCode = current
       return dict.categories.social;
     case 'Pemerintahan':
       return dict.categories.government;
+    case 'Kependudukan':
+      return dict.categories.population;
+    case 'Usaha':
+      return dict.categories.business;
+    case 'Pertanahan':
+      return dict.categories.land;
+    case 'Nikah & Keluarga':
+      return dict.categories.marriageFamily;
+    case 'Umum':
+      return dict.categories.general;
     case 'Lainnya':
       return dict.categories.other;
     default:

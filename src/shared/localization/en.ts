@@ -33,11 +33,13 @@ export const en: TranslationType = {
   tabs: {
     products: 'Products',
     events: 'Events',
+    letters: 'Letters',
     profile: 'Profile',
   },
   search: {
     searchProductsPlaceholder: 'Search products or description...',
     searchEventsPlaceholder: 'Search events or location...',
+    searchLettersPlaceholder: 'Search letter services or category...',
   },
   categories: {
     all: 'All',
@@ -50,6 +52,11 @@ export const en: TranslationType = {
     education: 'Education',
     social: 'Social',
     government: 'Government',
+    population: 'Population',
+    business: 'Business',
+    land: 'Land Affairs',
+    marriageFamily: 'Marriage & Family',
+    general: 'General',
     other: 'Others',
   },
   profile: {
@@ -65,6 +72,7 @@ export const en: TranslationType = {
     accountInfo: 'Account Information',
     myProducts: 'My Products',
     myEvents: 'My Events',
+    myLetters: 'My Letters',
     inbox: 'Inbox',
     language: 'Language',
     deleteData: 'Delete Data',
@@ -279,9 +287,146 @@ export const en: TranslationType = {
   login: {
     title: 'Sign In to Account',
     subtitle:
-      'To add products or register village events, please sign in using your Google account.',
+      'Sign in using your Google account to add products, register village events, or submit & track village letters.',
     signInGoogle: 'Sign in with Google',
     later: 'Maybe Later',
+  },
+  letters: {
+    catalogTitle: 'Village Letter Services',
+    myLetters: 'My Letters',
+    myLettersBannerTitle: 'Track Your Letter Requests',
+    myLettersBannerSubtitle:
+      'Monitor request progress from both the mobile app and village website, and download completed PDFs.',
+    myLettersBannerAction: 'Open',
+    onlineBadge: 'Online Request',
+    templateOnlyBadge: 'Template Download Only',
+    estimatedTime: 'Est. Time',
+    fee: 'Fee',
+    requirementsCount: (count: number) => `${count} reqs`,
+    templatesCount: (count: number) => `${count} templates`,
+    emptyCatalogTitle: 'No Letter Services Found',
+    emptyCatalogSubtitle:
+      'No letter services are currently available or match your search.',
+    loadErrorTitle: 'Failed to Load Services',
+    retry: 'Retry',
+    // Detail Layanan (Screen 2)
+    detailTitle: 'Letter Service Details',
+    requirementsTitle: 'Required Documents',
+    noRequirements: 'No special document requirements.',
+    stepsTitle: 'Step-by-Step Guide',
+    noSteps: 'Follow village office instructions when applying for this service.',
+    templatesTitle: 'Letter Format / Templates',
+    templatesSubtitle: 'Available for direct download without signing in.',
+    downloadTemplate: 'Download Template',
+    applyOnlineBtn: 'Apply Online',
+    offlineNoticeTitle: 'In-Person Submission at Village Hall',
+    offlineNoticeBody:
+      'This service does not support online requests. Please download the template above, print and fill it out, then bring it to Dlemer Village Hall with the required documents.',
+    serviceInactiveError:
+      'This letter service is no longer active or could not be found. Refreshing list.',
+    // Form Pengajuan (Screen 3)
+    formTitle: 'Submit Letter Request',
+    activeAccountLabel: 'Active Google Account',
+    activeAccountHint:
+      'Request status and completed documents will be linked to this Google account.',
+    applicantSectionTitle: 'Applicant Information',
+    applicantNameLabel: 'Full Name (as on ID / KTP)',
+    applicantNamePlaceholder: 'Enter your full name as shown on ID',
+    applicantNikLabel: 'NIK (16 Digits)',
+    applicantNikPlaceholder: 'Example: 3526011205950001',
+    applicantPhoneLabel: 'Active WhatsApp Number',
+    applicantPhonePlaceholder: 'Example: 081234567890',
+    applicantAddressLabel: 'Full Address (Hamlet / RT / RW)',
+    applicantAddressPlaceholder: 'Example: Dusun Krajan RT 02 / RW 01, Desa Dlemer',
+    dynamicSectionTitle: 'Service Form Details',
+    selectPlaceholder: 'Select an option',
+    datePlaceholder: 'Select date (YYYY-MM-DD)',
+    selectDateTitle: 'Select Date',
+    selectYearLabel: 'Year',
+    uploadFileBtn: '+ Upload File (PDF / DOC / Image)',
+    uploadFileHint: 'Max 10 MB • PDF, DOC, DOCX, JPG, PNG, WEBP',
+    uploadingFile: 'Uploading document...',
+    replaceFile: 'Replace',
+    removeFile: 'Remove',
+    pickSourceTitle: 'Choose File Source (max 10 MB)',
+    pickDocument: 'Pick Document (PDF/DOC/Image)',
+    pickCamera: 'Take Photo (Camera)',
+    pickGallery: 'Choose from Gallery',
+    uploadFailedTitle: 'Upload Failed',
+    uploadInProgressNotice:
+      'Please wait until all documents finish uploading before submitting.',
+    submitRequestBtn: 'Submit Letter Request',
+    submittingRequest: 'Submitting request...',
+    discardFormTitle: 'Discard Letter Request?',
+    discardFormMessage:
+      'Your unsaved form inputs will be lost. Are you sure you want to leave?',
+    // Validation
+    validationName: 'Full name is required.',
+    validationNik: 'NIK must be exactly 16 numeric digits.',
+    validationPhone: 'Active WhatsApp number is required (10–15 digits).',
+    validationAddress: 'Full address is required.',
+    validationFieldRequired: (label: string) => `${label} is required.`,
+    validationFileRequired: (label: string) => `${label} file must be uploaded.`,
+    validationIncompleteBanner:
+      'Please complete all required (*) fields accurately.',
+    // Success state
+    successTitle: 'Request Submitted!',
+    successSubtitle:
+      'Your letter request has been received by Desa Dlemer. Keep this tracking code to check your progress or when picking up your document.',
+    trackingCodeLabel: 'Tracking Code',
+    copyCode: 'Copy Code',
+    codeCopied: 'Tracking code copied to clipboard.',
+    viewMyLetters: 'View in My Letters',
+    backToCatalog: 'Back to Services',
+    // My Letters (Screen 4)
+    myLettersTitle: 'My Letters',
+    myLettersGuestTitle: 'Sign In to View My Letters',
+    myLettersGuestSubtitle:
+      'Sign in with your Google account to track your requests and download digital letters. Use the same Google account if you applied via the Desa Dlemer Website.',
+    myLettersEmptyTitle: 'No Letter Requests Yet',
+    myLettersEmptySubtitle:
+      'You have not submitted any online letter requests yet. Browse letter services to get started.',
+    filterAll: 'All',
+    statusPending: 'Pending',
+    statusProcessing: 'Processing',
+    statusCompleted: 'Completed',
+    statusRejected: 'Rejected',
+    statusDescPending:
+      'Your request has been received and is awaiting verification by village staff.',
+    statusDescProcessing:
+      'Your documents are being verified and your letter is currently in progress.',
+    statusDescCompleted:
+      'Your letter has been completed by the village office.',
+    statusDescRejected:
+      'Your request could not be processed. Please review the staff note below.',
+    // Detail Request (Screen 4D)
+    requestDetailTitle: 'Letter Request Details',
+    submittedAt: 'Submitted',
+    updatedAt: 'Updated',
+    adminNoteTitle: 'Village Staff Note',
+    digitalReadyTitle: 'Digital Letter Available (PDF)',
+    digitalReadyBody:
+      'Your approved official letter is ready to download and print:',
+    downloadResultPdf: 'Download Completed Letter (PDF)',
+    pickupReadyTitle: 'Letter Ready for Pickup at Village Hall',
+    pickupAlsoReadyTitle: 'Printed Copy Also Available at Village Hall',
+    pickupReadyBody:
+      'Please visit Dlemer Village Hall during working hours with your original ID (KTP) and show tracking code:',
+    applicantDataTitle: 'Applicant Information',
+    formAnswersTitle: 'Form Submission Details',
+    attachmentsTitle: 'Your Uploaded Documents',
+    viewFile: 'View',
+    // Auth & File errors
+    loginRequiredError: 'Please sign in with your Google account first.',
+    sessionExpiredTitle: 'Session Expired',
+    sessionExpiredMessage:
+      'Your sign-in session has expired. Please sign in again with your Google account.',
+    fileUnavailableTitle: 'File Unavailable',
+    fileUnavailableSuffix: 'is not available for download yet.',
+    fileUnavailableMessage: 'This document is not available for download yet.',
+    fileOpenErrorTitle: 'Could Not Open Document',
+    fileOpenErrorMessage:
+      'Unable to open this document URL. Please make sure a browser or PDF reader is available.',
   },
   appUpdate: {
     title: 'New Version Available!',

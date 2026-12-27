@@ -23,6 +23,7 @@ interface Props {
   onNavigateToAccountInfo?: () => void;
   onNavigateToProducts?: () => void;
   onNavigateToEvents?: () => void;
+  onNavigateToMyLetters?: () => void;
   onNavigateToInbox?: () => void;
   onNavigateToLanguage?: () => void;
 }
@@ -40,6 +41,7 @@ const UserProfileScreen: React.FC<Props> = ({
   onNavigateToAccountInfo,
   onNavigateToProducts,
   onNavigateToEvents,
+  onNavigateToMyLetters,
   onNavigateToInbox,
   onNavigateToLanguage,
 }) => {
@@ -141,6 +143,13 @@ const UserProfileScreen: React.FC<Props> = ({
             t.profile.myEvents,
             t.events.summary,
           )),
+    },
+    {
+      id: 'my_letters',
+      label: t.profile.myLetters,
+      onPress:
+        onNavigateToMyLetters ||
+        (() => Alert.alert(t.profile.myLetters, t.letters.myLettersEmptySubtitle)),
     },
     {
       id: 'inbox',

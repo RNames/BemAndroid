@@ -42,7 +42,8 @@ export function compareVersions(v1: string, v2: string): number {
  * URL website default mengarah ke portal resmi desa Dlemer
  */
 export async function checkAppUpdate(): Promise<VersionCheckResult> {
-  const defaultWebsiteUrl = 'https://risetbemgtd2026.vercel.app/';
+  const defaultDownloadUrl =
+    'https://github.com/RNames/BemAndroid/releases/latest/download/Desa-Dlemer.apk';
 
   try {
     const db = getFirestore();
@@ -95,7 +96,7 @@ export async function checkAppUpdate(): Promise<VersionCheckResult> {
           data.url ||
           data.apk_url ||
           data.link ||
-          defaultWebsiteUrl,
+          defaultDownloadUrl,
       );
       const releaseNotes = String(
         data.releaseNotes ||
@@ -137,6 +138,6 @@ export async function checkAppUpdate(): Promise<VersionCheckResult> {
     forceUpdate: false,
     currentVersion: APP_VERSION,
     latestVersion: APP_VERSION,
-    downloadUrl: defaultWebsiteUrl,
+    downloadUrl: defaultDownloadUrl,
   };
 }

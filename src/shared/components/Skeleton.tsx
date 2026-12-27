@@ -170,6 +170,49 @@ export const EventListSkeleton: React.FC<{ count?: number; paddingTop?: number }
 };
 
 /**
+ * LetterCardSkeleton
+ * Placeholder 1 item kartu layanan surat
+ */
+export const LetterCardSkeleton: React.FC = () => {
+  return (
+    <View style={styles.letterCard}>
+      <View style={styles.eventRowBetween}>
+        <SkeletonBox width={90} height={22} borderRadius={8} />
+        <SkeletonBox width={110} height={22} borderRadius={8} />
+      </View>
+      <SkeletonBox width="82%" height={18} borderRadius={4} style={{ marginTop: 12, marginBottom: 8 }} />
+      <SkeletonBox width="100%" height={13} borderRadius={4} style={{ marginBottom: 6 }} />
+      <SkeletonBox width="72%" height={13} borderRadius={4} style={{ marginBottom: 14 }} />
+      <View style={styles.eventRowBetween}>
+        <SkeletonBox width={95} height={14} borderRadius={4} />
+        <SkeletonBox width={75} height={14} borderRadius={4} />
+      </View>
+    </View>
+  );
+};
+
+/**
+ * LetterListSkeleton
+ * List skeleton untuk daftar layanan surat & surat saya
+ */
+export const LetterListSkeleton: React.FC<{ count?: number; paddingTop?: number }> = ({
+  count = 4,
+  paddingTop = 135,
+}) => {
+  const items = Array.from({ length: count });
+
+  return (
+    <View style={[styles.eventListContainer, { paddingTop }]}>
+      {items.map((_, index) => (
+        <View key={index} style={{ marginBottom: 12 }}>
+          <LetterCardSkeleton />
+        </View>
+      ))}
+    </View>
+  );
+};
+
+/**
  * ProfileSkeleton
  * Placeholder untuk halaman profil pengguna saat mengambil data Firestore
  */
@@ -237,6 +280,13 @@ const styles = StyleSheet.create({
   },
   eventContent: {
     padding: 14,
+  },
+  letterCard: {
+    backgroundColor: Colors.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
+    padding: 16,
   },
   eventRowBetween: {
     flexDirection: 'row',

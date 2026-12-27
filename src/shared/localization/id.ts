@@ -31,11 +31,13 @@ export const id = {
   tabs: {
     products: 'Produk',
     events: 'Acara',
+    letters: 'Surat',
     profile: 'Profil',
   },
   search: {
     searchProductsPlaceholder: 'Cari produk atau deskripsi...',
     searchEventsPlaceholder: 'Cari acara atau lokasi...',
+    searchLettersPlaceholder: 'Cari layanan surat atau kategori...',
   },
   categories: {
     all: 'Semua',
@@ -46,8 +48,13 @@ export const id = {
     sports: 'Olahraga',
     culture: 'Kebudayaan & Seni',
     education: 'Pendidikan',
-    social: 'Sosial Kemasyarakatan',
+    social: 'Sosial',
     government: 'Pemerintahan Desa',
+    population: 'Kependudukan',
+    business: 'Usaha',
+    land: 'Pertanahan',
+    marriageFamily: 'Nikah & Keluarga',
+    general: 'Umum',
     other: 'Lainnya',
   },
   profile: {
@@ -63,6 +70,7 @@ export const id = {
     accountInfo: 'Informasi Akun',
     myProducts: 'Produk Saya',
     myEvents: 'Acara Saya',
+    myLetters: 'Surat Saya',
     inbox: 'Kotak Masuk',
     language: 'Bahasa',
     deleteData: 'Hapus Data',
@@ -277,9 +285,146 @@ export const id = {
   login: {
     title: 'Masuk ke Akun',
     subtitle:
-      'Untuk menambahkan produk UMKM atau mendaftarkan acara desa, silakan masuk menggunakan akun Google Anda.',
+      'Masuk menggunakan akun Google Anda untuk menambahkan produk, mendaftarkan acara, atau mengajukan & memantau surat desa.',
     signInGoogle: 'Masuk dengan Google',
     later: 'Nanti Saja',
+  },
+  letters: {
+    catalogTitle: 'Layanan Surat Desa',
+    myLetters: 'Surat Saya',
+    myLettersBannerTitle: 'Pantau Pengajuan Surat Anda',
+    myLettersBannerSubtitle:
+      'Lihat progres pengajuan dari aplikasi maupun website desa, serta unduh surat jadi (PDF).',
+    myLettersBannerAction: 'Buka',
+    onlineBadge: 'Pengajuan Online',
+    templateOnlyBadge: 'Unduh Format Saja',
+    estimatedTime: 'Estimasi',
+    fee: 'Biaya',
+    requirementsCount: (count: number) => `${count} syarat`,
+    templatesCount: (count: number) => `${count} template`,
+    emptyCatalogTitle: 'Belum Ada Layanan Surat',
+    emptyCatalogSubtitle:
+      'Layanan surat belum tersedia atau tidak ada yang cocok dengan pencarian Anda.',
+    loadErrorTitle: 'Gagal Memuat Layanan',
+    retry: 'Coba Lagi',
+    // Detail Layanan (Screen 2)
+    detailTitle: 'Detail Layanan Surat',
+    requirementsTitle: 'Persyaratan Berkas',
+    noRequirements: 'Tidak ada persyaratan berkas khusus.',
+    stepsTitle: 'Panduan Langkah-Langkah',
+    noSteps: 'Ikuti petunjuk perangkat desa saat mengajukan layanan ini.',
+    templatesTitle: 'Format / Template Surat',
+    templatesSubtitle: 'Dapat diunduh langsung tanpa perlu masuk akun.',
+    downloadTemplate: 'Unduh Format',
+    applyOnlineBtn: 'Ajukan Surat Online',
+    offlineNoticeTitle: 'Pengajuan Tatap Muka di Balai Desa',
+    offlineNoticeBody:
+      'Layanan ini tidak menggunakan pengajuan online. Silakan unduh format surat di atas, cetak, isi, dan bawa ke Balai Desa Dlemer bersama berkas persyaratan.',
+    serviceInactiveError:
+      'Layanan surat ini tidak lagi aktif atau tidak ditemukan. Daftar layanan akan diperbarui.',
+    // Form Pengajuan (Screen 3)
+    formTitle: 'Ajukan Surat',
+    activeAccountLabel: 'Akun Google Aktif',
+    activeAccountHint:
+      'Status pengajuan dan hasil surat akan tercatat pada akun Google ini.',
+    applicantSectionTitle: 'Data Dasar Pemohon',
+    applicantNameLabel: 'Nama Lengkap (sesuai KTP)',
+    applicantNamePlaceholder: 'Masukkan nama lengkap sesuai KTP',
+    applicantNikLabel: 'NIK (16 Digit)',
+    applicantNikPlaceholder: 'Contoh: 3526011205950001',
+    applicantPhoneLabel: 'Nomor WhatsApp Aktif',
+    applicantPhonePlaceholder: 'Contoh: 081234567890',
+    applicantAddressLabel: 'Alamat Lengkap (Dusun / RT / RW)',
+    applicantAddressPlaceholder: 'Contoh: Dusun Krajan RT 02 / RW 01, Desa Dlemer',
+    dynamicSectionTitle: 'Detail Formulir Layanan',
+    selectPlaceholder: 'Pilih opsi',
+    datePlaceholder: 'Pilih tanggal (YYYY-MM-DD)',
+    selectDateTitle: 'Pilih Tanggal',
+    selectYearLabel: 'Tahun',
+    uploadFileBtn: '+ Unggah Berkas (PDF / DOC / Gambar)',
+    uploadFileHint: 'Maksimal 10 MB • PDF, DOC, DOCX, JPG, PNG, WEBP',
+    uploadingFile: 'Mengunggah dokumen...',
+    replaceFile: 'Ganti',
+    removeFile: 'Hapus',
+    pickSourceTitle: 'Pilih Sumber Berkas (maks. 10 MB)',
+    pickDocument: 'Pilih Dokumen (PDF/DOC/Gambar)',
+    pickCamera: 'Ambil Foto Kamera',
+    pickGallery: 'Pilih dari Galeri',
+    uploadFailedTitle: 'Gagal Mengunggah Berkas',
+    uploadInProgressNotice:
+      'Mohon tunggu hingga seluruh berkas selesai diunggah sebelum mengirim.',
+    submitRequestBtn: 'Kirim Pengajuan Surat',
+    submittingRequest: 'Mengirim pengajuan...',
+    discardFormTitle: 'Batalkan Pengajuan Surat?',
+    discardFormMessage:
+      'Isian formulir Anda yang belum dikirim akan hilang. Yakin ingin keluar?',
+    // Validation
+    validationName: 'Nama lengkap wajib diisi.',
+    validationNik: 'NIK harus terdiri dari tepat 16 digit angka.',
+    validationPhone: 'Nomor WhatsApp aktif wajib diisi (10–15 digit).',
+    validationAddress: 'Alamat lengkap wajib diisi.',
+    validationFieldRequired: (label: string) => `${label} wajib diisi.`,
+    validationFileRequired: (label: string) => `Berkas ${label} wajib diunggah.`,
+    validationIncompleteBanner:
+      'Mohon lengkapi seluruh kolom bertanda wajib (*) dengan benar.',
+    // Success state
+    successTitle: 'Pengajuan Berhasil Dikirim!',
+    successSubtitle:
+      'Pengajuan surat Anda telah diterima oleh sistem Desa Dlemer. Simpan kode tracking berikut untuk memantau status atau saat mengambil surat di Balai Desa.',
+    trackingCodeLabel: 'Kode Tracking',
+    copyCode: 'Salin Kode',
+    codeCopied: 'Kode tracking berhasil disalin.',
+    viewMyLetters: 'Lihat di Surat Saya',
+    backToCatalog: 'Kembali ke Daftar Layanan',
+    // My Letters (Screen 4)
+    myLettersTitle: 'Surat Saya',
+    myLettersGuestTitle: 'Masuk untuk Melihat Surat Saya',
+    myLettersGuestSubtitle:
+      'Masuk dengan akun Google Anda untuk memantau status pengajuan surat dan mengunduh surat digital. Gunakan akun Google yang sama jika sebelumnya mengajukan lewat Website Desa Dlemer.',
+    myLettersEmptyTitle: 'Belum Ada Pengajuan Surat',
+    myLettersEmptySubtitle:
+      'Anda belum pernah mengajukan surat online. Jelajahi katalog layanan surat untuk mulai mengajukan.',
+    filterAll: 'Semua',
+    statusPending: 'Menunggu',
+    statusProcessing: 'Diproses',
+    statusCompleted: 'Selesai',
+    statusRejected: 'Ditolak',
+    statusDescPending:
+      'Pengajuan Anda telah diterima dan menunggu verifikasi perangkat desa.',
+    statusDescProcessing:
+      'Berkas sedang diverifikasi dan surat Anda sedang diproses.',
+    statusDescCompleted:
+      'Surat Anda telah selesai diproses oleh perangkat desa.',
+    statusDescRejected:
+      'Pengajuan tidak dapat diproses. Periksa catatan perangkat desa di bawah.',
+    // Detail Request (Screen 4D)
+    requestDetailTitle: 'Detail Pengajuan Surat',
+    submittedAt: 'Diajukan',
+    updatedAt: 'Diperbarui',
+    adminNoteTitle: 'Catatan Perangkat Desa',
+    digitalReadyTitle: 'Surat Digital Tersedia (PDF)',
+    digitalReadyBody:
+      'Surat resmi yang telah disetujui dapat langsung Anda unduh dan cetak:',
+    downloadResultPdf: 'Unduh Surat Jadi (PDF)',
+    pickupReadyTitle: 'Surat Siap Diambil di Balai Desa',
+    pickupAlsoReadyTitle: 'Surat Fisik Juga Dapat Diambil di Balai Desa',
+    pickupReadyBody:
+      'Silakan datang ke Kantor Balai Desa Dlemer pada jam operasional dengan membawa KTP asli dan menunjukkan kode tracking:',
+    applicantDataTitle: 'Data Pemohon',
+    formAnswersTitle: 'Detail Isian Formulir',
+    attachmentsTitle: 'Berkas Lampiran Anda',
+    viewFile: 'Lihat',
+    // Auth & File errors
+    loginRequiredError: 'Silakan masuk dengan akun Google terlebih dahulu.',
+    sessionExpiredTitle: 'Sesi Berakhir',
+    sessionExpiredMessage:
+      'Sesi masuk Anda telah berakhir. Silakan masuk ulang menggunakan akun Google.',
+    fileUnavailableTitle: 'File Tidak Tersedia',
+    fileUnavailableSuffix: 'belum tersedia untuk diunduh.',
+    fileUnavailableMessage: 'Dokumen belum tersedia untuk diunduh.',
+    fileOpenErrorTitle: 'Gagal Membuka Dokumen',
+    fileOpenErrorMessage:
+      'Tidak dapat membuka tautan dokumen. Pastikan peramban atau aplikasi pembaca PDF tersedia.',
   },
   appUpdate: {
     title: 'Pembaruan Tersedia!',

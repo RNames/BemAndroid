@@ -17,23 +17,35 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import WhiteTopSafeArea, { useTopInset } from '../../../../shared/components/WhiteTopSafeArea';
 import { Product, ProductCategory } from '../../models/Product.model';
 import { EventItem, EventCategory } from '../../../events/models/Event.model';
+import {
+  LETTER_CATEGORIES,
+  LetterCategoryFilter,
+  LetterService,
+} from '../../../letters/models/Letter.model';
 import { useProductController, ProductSortOption } from '../../controllers/product.controller';
 import { useEventController, EventSortOption } from '../../../events/controllers/event.controller';
+import { useLetterServicesController } from '../../../letters/controllers/letter.controller';
 import { useAuthController } from '../../../auth/controllers/auth.controller';
 import { useVillageController } from '../../../village/controllers/village.controller';
 import ProductCard from '../components/ProductCard';
 import EventCard from '../../../events/views/components/EventCard';
+import LetterServiceCard from '../../../letters/views/components/LetterServiceCard';
 import UserProfileScreen from '../../../auth/views/screens/UserProfileScreen';
 import LoginModal from '../../../auth/views/LoginModal';
 import AddProductModal from '../components/AddProductModal';
 import AddEventModal from '../../../events/views/components/AddEventModal';
 import FilterModal from '../../../../shared/components/FilterModal';
-import { ProductGridSkeleton, EventListSkeleton } from '../../../../shared/components/Skeleton';
+import {
+  ProductGridSkeleton,
+  EventListSkeleton,
+  LetterListSkeleton,
+} from '../../../../shared/components/Skeleton';
 import { Colors } from '../../../../shared/constants/colors';
 import { Fonts } from '../../../../shared/constants/fonts';
 import { useTranslation } from '../../../../shared/localization';
 import ProductIcon from '../../../../assets/icons/product.svg';
 import CalendarIcon from '../../../../assets/icons/calendar.svg';
+import LetterIcon from '../../../../assets/icons/letter.svg';
 import UserIcon from '../../../../assets/icons/user.svg';
 import SearchIcon from '../../../../assets/icons/search.svg';
 import FilterIcon from '../../../../assets/icons/filter.svg';
@@ -41,6 +53,8 @@ import FilterIcon from '../../../../assets/icons/filter.svg';
 interface Props {
   onSelectProduct: (product: Product) => void;
   onSelectEvent: (event: EventItem) => void;
+  onSelectLetterService: (service: LetterService) => void;
+  onNavigateToMyLetters?: () => void;
   onNavigateToAccountInfo?: () => void;
   onNavigateToProducts?: () => void;
   onNavigateToEvents?: () => void;
@@ -48,7 +62,7 @@ interface Props {
   onNavigateToLanguage?: () => void;
 }
 
-type BottomTab = 'products' | 'events' | 'profile';
+type BottomTab = 'products' | 'events' | 'letters' | 'profile';
 
 const APPBAR_HEIGHT = 64;
 const SEARCH_ROW_HEIGHT = 56;
@@ -65,6 +79,8 @@ const TOTAL_HEADER_HEIGHT = APPBAR_HEIGHT + SEARCH_ROW_HEIGHT;
 const HomeScreen: React.FC<Props> = ({
   onSelectProduct,
   onSelectEvent,
+  onSelectLetterService,
+  onNavigateToMyLetters,
   onNavigateToAccountInfo,
   onNavigateToProducts,
   onNavigateToEvents,
@@ -73,9 +89,10 @@ const HomeScreen: React.FC<Props> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const topInset = useTopInset();
-  const { t } = useTranslation();
+  const { t, translateCategory } = useTranslation();
   const [productState, productActions] = useProductController();
   const [eventState, eventActions] = useEventController();
+  const [letterState, letterActions] = useLetterServicesController();
   const [authState, authActions] = useAuthController();
   const [villageState] = useVillageController();
 
@@ -100,6 +117,11 @@ const HomeScreen: React.FC<Props> = ({
   const [eventSearch, setEventSearch] = useState('');
   const [activeEventCategory, setActiveEventCategory] = useState<EventCategory>('Semua');
   const [eventSort, setEventSort] = useState<EventSortOption>('newest');
+
+  // State Search & Kategori Layanan Surat
+  const [letterSearch, setLetterSearch] = useState('');
+  const [activeLetterCategory, setActiveLetterCategory] =
+    useState<LetterCategoryFilter>('Semua');
 
   // State Modal Filter & Tambah
   const [filterModalVisible, setFilterModalVisible] = useState(false);
@@ -133,6 +155,7 @@ const HomeScreen: React.FC<Props> = ({
   useEffect(() => {
     productActions.fetchProducts();
     eventActions.fetchEvents();
+    letterActions.fetchServices();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -147,6 +170,12 @@ const HomeScreen: React.FC<Props> = ({
     eventActions.applyFilter(eventSearch, activeEventCategory, eventSort);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventSearch, activeEventCategory, eventSort, eventState.events]);
+
+  // Filter Layanan Surat
+  useEffect(() => {
+    letterActions.applyFilter(letterSearch, activeLetterCategory);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [letterSearch, activeLetterCategory, letterState.services]);
 
   // Tutup Login Modal jika user berhasil login
   useEffect(() => {
@@ -231,8 +260,98 @@ const HomeScreen: React.FC<Props> = ({
       productActions.onRefresh();
     } else if (activeTab === 'events') {
       eventActions.onRefresh();
+    } else if (activeTab === 'letters') {
+      letterActions.onRefresh();
     }
   };
+
+  const activeSearchValue =
+    activeTab === 'products'
+      ? productSearch
+      : activeTab === 'events'
+      ? eventSearch
+      : letterSearch;
+
+  const handleActiveSearchChange = (text: string) => {
+    if (activeTab === 'products') {
+      setProductSearch(text);
+    } else if (activeTab === 'events') {
+      setEventSearch(text);
+    } else if (activeTab === 'letters') {
+      setLetterSearch(text);
+    }
+  };
+
+  const activeSearchPlaceholder =
+    activeTab === 'products'
+      ? t.search.searchProductsPlaceholder
+      : activeTab === 'events'
+      ? t.search.searchEventsPlaceholder
+      : t.search.searchLettersPlaceholder;
+
+  const renderLetterListHeader = () => (
+    <View style={styles.letterHeaderSection}>
+      {/* Banner Akses Cepat Surat Saya */}
+      <TouchableOpacity
+        style={styles.myLettersBanner}
+        onPress={onNavigateToMyLetters}
+        activeOpacity={0.85}
+      >
+        <View style={styles.myLettersBannerIcon}>
+          <LetterIcon
+            width={20}
+            height={20}
+            stroke={Colors.primaryDark}
+            color={Colors.primaryDark}
+          />
+        </View>
+        <View style={styles.myLettersBannerTextWrap}>
+          <Text style={styles.myLettersBannerTitle}>
+            {t.letters.myLettersBannerTitle}
+          </Text>
+          <Text style={styles.myLettersBannerSubtitle} numberOfLines={2}>
+            {t.letters.myLettersBannerSubtitle}
+          </Text>
+        </View>
+        <View style={styles.myLettersBannerPill}>
+          <Text style={styles.myLettersBannerPillText}>
+            {t.letters.myLetters}
+          </Text>
+        </View>
+      </TouchableOpacity>
+
+      {/* Chip Filter Kategori Layanan Surat */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.letterChipsRow}
+      >
+        {LETTER_CATEGORIES.map(cat => {
+          const isSelected = activeLetterCategory === cat;
+          return (
+            <TouchableOpacity
+              key={cat}
+              style={[
+                styles.letterChip,
+                isSelected && styles.letterChipActive,
+              ]}
+              onPress={() => setActiveLetterCategory(cat)}
+              activeOpacity={0.75}
+            >
+              <Text
+                style={[
+                  styles.letterChipText,
+                  isSelected && styles.letterChipTextActive,
+                ]}
+              >
+                {translateCategory(cat)}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
 
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.safeArea}>
@@ -309,24 +428,14 @@ const HomeScreen: React.FC<Props> = ({
               />
               <TextInput
                 style={styles.searchInput}
-                placeholder={
-                  activeTab === 'products'
-                    ? t.search.searchProductsPlaceholder
-                    : t.search.searchEventsPlaceholder
-                }
+                placeholder={activeSearchPlaceholder}
                 placeholderTextColor={Colors.textMuted}
-                value={activeTab === 'products' ? productSearch : eventSearch}
-                onChangeText={
-                  activeTab === 'products' ? setProductSearch : setEventSearch
-                }
+                value={activeSearchValue}
+                onChangeText={handleActiveSearchChange}
               />
-              {(activeTab === 'products' ? productSearch : eventSearch).length > 0 && (
+              {activeSearchValue.length > 0 && (
                 <TouchableOpacity
-                  onPress={() =>
-                    activeTab === 'products'
-                      ? setProductSearch('')
-                      : setEventSearch('')
-                  }
+                  onPress={() => handleActiveSearchChange('')}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
                   <Text style={styles.clearIcon}>✕</Text>
@@ -334,23 +443,25 @@ const HomeScreen: React.FC<Props> = ({
               )}
             </View>
 
-            {/* Tombol Filter SVG */}
-            <TouchableOpacity
-              style={[
-                styles.filterBtn,
-                isFilterActive && styles.filterBtnActive,
-              ]}
-              onPress={() => setFilterModalVisible(true)}
-              activeOpacity={0.8}
-            >
-              <FilterIcon
-                width={20}
-                height={20}
-                color={isFilterActive ? Colors.primary : '#0F172A'}
-                fill={isFilterActive ? Colors.primary : '#0F172A'}
-              />
-              {isFilterActive && <View style={styles.filterActiveDot} />}
-            </TouchableOpacity>
+            {/* Tombol Filter SVG (Khusus Produk & Acara; Surat memakai chip kategori horizontal) */}
+            {activeTab !== 'letters' && (
+              <TouchableOpacity
+                style={[
+                  styles.filterBtn,
+                  isFilterActive && styles.filterBtnActive,
+                ]}
+                onPress={() => setFilterModalVisible(true)}
+                activeOpacity={0.8}
+              >
+                <FilterIcon
+                  width={20}
+                  height={20}
+                  color={isFilterActive ? Colors.primary : '#0F172A'}
+                  fill={isFilterActive ? Colors.primary : '#0F172A'}
+                />
+                {isFilterActive && <View style={styles.filterActiveDot} />}
+              </TouchableOpacity>
+            )}
           </View>
         </Animated.View>
       )}
@@ -461,13 +572,92 @@ const HomeScreen: React.FC<Props> = ({
           )
         )}
 
-        {/* Tab 3: Profil User */}
+        {/* Tab 3: Layanan Surat Desa */}
+        {activeTab === 'letters' && (
+          letterState.loading && letterState.services.length === 0 ? (
+            <ScrollView
+              style={{ flex: 1 }}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ paddingTop: TOTAL_HEADER_HEIGHT + 6 }}
+            >
+              {renderLetterListHeader()}
+              <LetterListSkeleton paddingTop={0} count={4} />
+            </ScrollView>
+          ) : (
+            <Animated.FlatList
+              key="letters-list"
+              data={letterState.filtered}
+              keyExtractor={item => item.id}
+              style={{ flex: 1 }}
+              ListHeaderComponent={renderLetterListHeader}
+              contentContainerStyle={[
+                styles.letterList,
+                {
+                  paddingTop: TOTAL_HEADER_HEIGHT + 6,
+                  paddingBottom: insets.bottom + 95,
+                },
+                letterState.filtered.length === 0 && styles.letterEmptyListContent,
+              ]}
+              showsVerticalScrollIndicator={false}
+              onScroll={Animated.event(
+                [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+                { useNativeDriver: true },
+              )}
+              scrollEventThrottle={16}
+              refreshControl={
+                <RefreshControl
+                  refreshing={letterState.refreshing}
+                  onRefresh={handleRefresh}
+                  colors={[Colors.primary]}
+                  progressViewOffset={TOTAL_HEADER_HEIGHT + 8}
+                />
+              }
+              renderItem={({ item }) => (
+                <LetterServiceCard
+                  service={item}
+                  onPress={onSelectLetterService}
+                />
+              )}
+              ListEmptyComponent={
+                letterState.error && letterState.services.length === 0 ? (
+                  <View style={styles.letterEmptyBox}>
+                    <Text style={styles.emptyTitle}>
+                      {t.letters.loadErrorTitle}
+                    </Text>
+                    <Text style={styles.emptySubtitle}>{letterState.error}</Text>
+                    <TouchableOpacity
+                      style={styles.retryLetterBtn}
+                      onPress={letterActions.fetchServices}
+                      activeOpacity={0.85}
+                    >
+                      <Text style={styles.retryLetterBtnText}>
+                        {t.letters.retry}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <View style={styles.letterEmptyBox}>
+                    <Text style={styles.emptyTitle}>
+                      {t.letters.emptyCatalogTitle}
+                    </Text>
+                    <Text style={styles.emptySubtitle}>
+                      {t.letters.emptyCatalogSubtitle}
+                    </Text>
+                  </View>
+                )
+              }
+            />
+          )
+        )}
+
+        {/* Tab 4: Profil User */}
         {activeTab === 'profile' && (
           <UserProfileScreen
             onOpenLogin={() => setLoginModalVisible(true)}
             onNavigateToAccountInfo={onNavigateToAccountInfo}
             onNavigateToProducts={onNavigateToProducts}
             onNavigateToEvents={onNavigateToEvents}
+            onNavigateToMyLetters={onNavigateToMyLetters}
             onNavigateToInbox={onNavigateToInbox}
             onNavigateToLanguage={onNavigateToLanguage}
           />
@@ -475,7 +665,7 @@ const HomeScreen: React.FC<Props> = ({
       </View>
 
       {/* ─── Floating Action Button (+) ─────────── */}
-      {activeTab !== 'profile' && (
+      {(activeTab === 'products' || activeTab === 'events') && (
         <TouchableOpacity
           style={[styles.fab, { bottom: insets.bottom + 85 }]}
           onPress={handleFabPress}
@@ -531,6 +721,27 @@ const HomeScreen: React.FC<Props> = ({
             ]}
           >
             {t.tabs.events}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => setActiveTab('letters')}
+          activeOpacity={0.7}
+        >
+          <LetterIcon
+            width={24}
+            height={24}
+            stroke={activeTab === 'letters' ? Colors.primary : Colors.textSecondary}
+            color={activeTab === 'letters' ? Colors.primary : Colors.textSecondary}
+          />
+          <Text
+            style={[
+              styles.navLabel,
+              activeTab === 'letters' && styles.navLabelActive,
+            ]}
+          >
+            {t.tabs.letters}
           </Text>
         </TouchableOpacity>
 
@@ -762,6 +973,106 @@ const styles = StyleSheet.create({
   },
   eventList: {
     paddingHorizontal: 16,
+  },
+  letterList: {
+    paddingHorizontal: 16,
+  },
+  letterEmptyListContent: {
+    flexGrow: 1,
+  },
+  letterHeaderSection: {
+    marginBottom: 12,
+  },
+  myLettersBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F0FDF4',
+    borderWidth: 1,
+    borderColor: Colors.primaryBorder,
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 12,
+    gap: 10,
+  },
+  myLettersBannerIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.primaryBorder,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  myLettersBannerTextWrap: {
+    flex: 1,
+  },
+  myLettersBannerTitle: {
+    fontFamily: Fonts.bold,
+    fontSize: 13,
+    color: Colors.primaryDark,
+    marginBottom: 2,
+  },
+  myLettersBannerSubtitle: {
+    fontFamily: Fonts.regular,
+    fontSize: 11,
+    color: Colors.textSecondary,
+    lineHeight: 16,
+  },
+  myLettersBannerPill: {
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 10,
+  },
+  myLettersBannerPillText: {
+    fontFamily: Fonts.bold,
+    fontSize: 11,
+    color: Colors.white,
+  },
+  letterChipsRow: {
+    gap: 8,
+    paddingBottom: 4,
+  },
+  letterChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 20,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  letterChipActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  letterChipText: {
+    fontFamily: Fonts.medium,
+    fontSize: 12,
+    color: Colors.textSecondary,
+  },
+  letterChipTextActive: {
+    fontFamily: Fonts.bold,
+    color: Colors.white,
+  },
+  letterEmptyBox: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 48,
+    paddingHorizontal: 24,
+  },
+  retryLetterBtn: {
+    marginTop: 16,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  retryLetterBtnText: {
+    fontFamily: Fonts.bold,
+    fontSize: 13,
+    color: Colors.white,
   },
   emptyContainer: {
     flex: 1,

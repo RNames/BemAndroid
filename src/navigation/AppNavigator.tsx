@@ -8,35 +8,67 @@ import UserProductsScreen from '../features/products/views/screens/UserProductsS
 import UserEventsScreen from '../features/events/views/screens/UserEventsScreen';
 import InboxScreen from '../features/auth/views/screens/InboxScreen';
 import LanguageScreen from '../features/auth/views/screens/LanguageScreen';
+import LoginModal from '../features/auth/views/LoginModal';
+import LetterDetailScreen from '../features/letters/views/screens/LetterDetailScreen';
+import LetterRequestFormScreen from '../features/letters/views/screens/LetterRequestFormScreen';
+import MyLettersScreen from '../features/letters/views/screens/MyLettersScreen';
+import LetterRequestDetailScreen from '../features/letters/views/screens/LetterRequestDetailScreen';
 import { Product } from '../features/products/models/Product.model';
 import { EventItem } from '../features/events/models/Event.model';
+import {
+  LetterRequest,
+  LetterService,
+} from '../features/letters/models/Letter.model';
+import { useAuthController } from '../features/auth/controllers/auth.controller';
 import AppUpdateModal from '../shared/components/AppUpdateModal';
-import { checkAppUpdate, VersionCheckResult } from '../shared/services/version.service';
+import {
+  checkAppUpdate,
+  VersionCheckResult,
+} from '../shared/services/version.service';
 
 type Screen =
   | 'home'
   | 'product_detail'
   | 'event_detail'
+  | 'letter_detail'
+  | 'letter_form'
+  | 'my_letters'
+  | 'letter_request_detail'
   | 'account_info'
   | 'user_products'
   | 'user_events'
   | 'inbox'
   | 'language';
 
+type PendingAuthAction = {
+  type: 'apply_letter';
+  service: LetterService;
+} | null;
+
 /**
  * AppNavigator
  * - Mengelola navigasi stack antar layar:
- *   • Layar Utama: HomeScreen (Produk, Acara, Profil)
- *   • Detail: ProductDetail, EventDetail
+ *   • Layar Utama: HomeScreen (Produk, Acara, Surat, Profil)
+ *   • Detail: ProductDetail, EventDetail, LetterDetail, LetterRequestForm, MyLetters, LetterRequestDetail
  *   • Sub-halaman Profil: AccountInfo, UserProducts, UserEvents, Inbox, Language
  * - Menjaga HomeScreen tetap ter-mount di memori agar tab aktif & posisi scroll tidak reset
  * - Menghandle tombol hardware Back Android secara berurutan sesuai tumpukan riwayat (stack)
  * - Memeriksa pembaruan versi real dari Firestore (/app_config/version) saat aplikasi dibuka
  */
 const AppNavigator: React.FC = () => {
+  const [authState, authActions] = useAuthController();
   const [screenStack, setScreenStack] = useState<Screen[]>(['home']);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [selectedLetterService, setSelectedLetterService] =
+    useState<LetterService | null>(null);
+  const [selectedLetterRequest, setSelectedLetterRequest] =
+    useState<LetterRequest | null>(null);
+
+  // Modal Login untuk alur Surat (Ajukan Surat Online / Surat Saya)
+  const [letterLoginModalVisible, setLetterLoginModalVisible] = useState(false);
+  const [pendingAuthAction, setPendingAuthAction] =
+    useState<PendingAuthAction>(null);
 
   // State pembaruan versi aplikasi dari Firestore
   const [updateInfo, setUpdateInfo] = useState<VersionCheckResult | null>(null);
@@ -67,14 +99,29 @@ const AppNavigator: React.FC = () => {
     });
   };
 
+  // Lanjutkan aksi tertunda setelah user berhasil login Google
+  useEffect(() => {
+    if (authState.user && letterLoginModalVisible) {
+      setLetterLoginModalVisible(false);
+      if (pendingAuthAction?.type === 'apply_letter') {
+        setSelectedLetterService(pendingAuthAction.service);
+        setPendingAuthAction(null);
+        navigateTo('letter_form');
+      }
+    }
+  }, [authState.user, letterLoginModalVisible, pendingAuthAction]);
+
   // ─── Android Hardware Back Button Handler ───────────────
   useEffect(() => {
     const onBackPress = () => {
+      if (showUpdateModal && updateInfo?.forceUpdate) {
+        return true;
+      }
       if (screenStack.length > 1) {
         navigateBack();
-        return true; // Tangani event kembali, cegah keluar app
+        return true;
       }
-      return false; // Biarkan OS menangani (keluar app saat di root home)
+      return false;
     };
 
     const subscription = BackHandler.addEventListener(
@@ -83,7 +130,7 @@ const AppNavigator: React.FC = () => {
     );
 
     return () => subscription.remove();
-  }, [screenStack.length]);
+  }, [screenStack.length, showUpdateModal, updateInfo?.forceUpdate]);
 
   // ─── Detail Navigations ─────────────────────────────────
   const handleSelectProduct = (product: Product) => {
@@ -96,6 +143,34 @@ const AppNavigator: React.FC = () => {
     navigateTo('event_detail');
   };
 
+  const handleSelectLetterService = (service: LetterService) => {
+    setSelectedLetterService(service);
+    navigateTo('letter_detail');
+  };
+
+  const handleApplyLetterOnline = (service: LetterService) => {
+    setSelectedLetterService(service);
+    if (!authState.user) {
+      setPendingAuthAction({ type: 'apply_letter', service });
+      setLetterLoginModalVisible(true);
+      return;
+    }
+    navigateTo('letter_form');
+  };
+
+  const handleSelectLetterRequest = (request: LetterRequest) => {
+    setSelectedLetterRequest(request);
+    navigateTo('letter_request_detail');
+  };
+
+  const handleFormSuccessToMyLetters = () => {
+    setScreenStack(['home', 'my_letters']);
+  };
+
+  const handleBackToHomeCatalog = () => {
+    setScreenStack(['home']);
+  };
+
   // ─── Render ─────────────────────────────────────────────
   return (
     <View style={styles.container}>
@@ -103,12 +178,61 @@ const AppNavigator: React.FC = () => {
       <HomeScreen
         onSelectProduct={handleSelectProduct}
         onSelectEvent={handleSelectEvent}
+        onSelectLetterService={handleSelectLetterService}
+        onNavigateToMyLetters={() => navigateTo('my_letters')}
         onNavigateToAccountInfo={() => navigateTo('account_info')}
         onNavigateToProducts={() => navigateTo('user_products')}
         onNavigateToEvents={() => navigateTo('user_events')}
         onNavigateToInbox={() => navigateTo('inbox')}
         onNavigateToLanguage={() => navigateTo('language')}
       />
+
+      {/* Overlay Layar Detail Layanan Surat (Screen 2) */}
+      {currentScreen === 'letter_detail' && selectedLetterService && (
+        <View style={StyleSheet.absoluteFill}>
+          <LetterDetailScreen
+            service={selectedLetterService}
+            onBack={navigateBack}
+            onApplyOnline={handleApplyLetterOnline}
+          />
+        </View>
+      )}
+
+      {/* Overlay Layar Form Pengajuan Surat Dinamis (Screen 3) */}
+      {currentScreen === 'letter_form' && selectedLetterService && (
+        <View style={StyleSheet.absoluteFill}>
+          <LetterRequestFormScreen
+            service={selectedLetterService}
+            onBack={navigateBack}
+            onSuccessNavigateToMyLetters={handleFormSuccessToMyLetters}
+            onBackToCatalog={handleBackToHomeCatalog}
+          />
+        </View>
+      )}
+
+      {/* Overlay Layar Riwayat & Tracking Surat Saya (Screen 4) */}
+      {currentScreen === 'my_letters' && (
+        <View style={StyleSheet.absoluteFill}>
+          <MyLettersScreen
+            onBack={navigateBack}
+            onSelectRequest={handleSelectLetterRequest}
+            onOpenLogin={() => {
+              setPendingAuthAction(null);
+              setLetterLoginModalVisible(true);
+            }}
+          />
+        </View>
+      )}
+
+      {/* Overlay Layar Detail Tracking Pengajuan Surat (Screen 4D) */}
+      {currentScreen === 'letter_request_detail' && selectedLetterRequest && (
+        <View style={StyleSheet.absoluteFill}>
+          <LetterRequestDetailScreen
+            request={selectedLetterRequest}
+            onBack={navigateBack}
+          />
+        </View>
+      )}
 
       {/* Overlay Layar Informasi Akun */}
       {currentScreen === 'account_info' && (
@@ -170,6 +294,18 @@ const AppNavigator: React.FC = () => {
           />
         </View>
       )}
+
+      {/* ─── Modal Login Google untuk Fitur Surat ─── */}
+      <LoginModal
+        visible={letterLoginModalVisible}
+        onClose={() => {
+          setLetterLoginModalVisible(false);
+          setPendingAuthAction(null);
+        }}
+        onGoogleSignIn={authActions.signInWithGoogle}
+        authenticating={authState.authenticating}
+        error={authState.error}
+      />
 
       {/* ─── Modal Pembaruan Aplikasi Otomatis (Real Firestore Data) ─── */}
       {updateInfo && (
